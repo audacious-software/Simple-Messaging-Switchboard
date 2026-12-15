@@ -11,7 +11,7 @@ from django.conf import settings
 from django.core.checks import Error, Warning, register # pylint: disable=redefined-builtin
 from django.db import models
 from django.db.utils import ProgrammingError
-
+from django.urls import reverse
 
 @python_2_unicode_compatible
 class ChannelType(models.Model):
@@ -65,6 +65,12 @@ class Channel(models.Model):
                 metadata['destination'] = '%s:%s' % (prefix, dest_tokens[-1])
 
         return app_module.process_outgoing_message(outgoing_message, metadata=metadata)
+
+    def contact_card_url(self):
+        if self.virtual_contact_file:
+            return 'https://%s%s' % (settings.ALLOWED_HOSTS[0], reverse('simple_messaging_channel_vcf', args=[self.identifier]))
+
+        return None
 
 @register()
 def check_channel_type_defined(app_configs, **kwargs): # pylint: disable=unused-argument
