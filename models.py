@@ -104,20 +104,26 @@ def check_channel_prefixes(app_configs, **kwargs): # pylint: disable=unused-argu
 
     try:
         for channel in Channel.objects.all():
-            config = channel.fetch_configuration()
+            try:
+                config = channel.fetch_configuration()
 
-            phone_number = config.get('phone_number', '')
+                phone_number = config.get('phone_number', '')
 
-            tokens = phone_number.split(':')
+                tokens = phone_number.split(':')
 
-            if len(tokens) > 1:
-                expected_prefix = tokens[0]
+                if len(tokens) > 1:
+                    expected_prefix = tokens[0]
 
-                prefix = config.get('prefix', None)
+                    prefix = config.get('prefix', None)
 
-                if prefix is None or prefix != expected_prefix:
-                    error = Warning('Channel "%s" with phone number defined with "%s" prefix, but no "prefix" option included with channel configuration.' % (channel, expected_prefix), hint='Add "prefix": "%s" to channel configuration.' % expected_prefix, obj=None, id='simple_messaging_switchboard.W001')
-                    errors.append(error)
+                    if prefix is None or prefix != expected_prefix:
+                        error = Warning('Channel "%s" with phone number defined with "%s" prefix, but no "prefix" option included with channel configuration.' % (channel, expected_prefix), hint='Add "prefix": "%s" to channel configuration.' % expected_prefix, obj=None, id='simple_messaging_switchboard.W001')
+                        errors.append(error)
+            except json.decoder.JSONDecodeError:
+                error = Warning('Channel "%s" configuration has invalid JSON.' % channel, hint='Correct the affected JSON configuration.', obj=None, id='simple_messaging_switchboard.W001')
+                errors.append(error)
+    except ProgrammingError:
+        pass # Migrations not applied
     except ProgrammingError:
         pass # Migrations not applied
 
