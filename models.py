@@ -52,8 +52,6 @@ class Channel(models.Model):
 
         channel_config = self.fetch_configuration()
 
-        metadata.update(channel_config)
-
         prefix = channel_config.get('prefix', None)
 
         if prefix is not None:
