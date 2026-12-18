@@ -128,8 +128,6 @@ def check_channel_prefixes(app_configs, **kwargs): # pylint: disable=unused-argu
                 errors.append(error)
     except ProgrammingError:
         pass # Migrations not applied
-    except ProgrammingError:
-        pass # Migrations not applied
 
     return errors
 
